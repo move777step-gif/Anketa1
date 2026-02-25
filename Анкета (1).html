@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анкета №1 — Спорт, режим и дисциплина</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a; --card: #13132a;
+    --accent1: #f72585; --accent2: #4cc9f0; --accent3: #7209b7;
+    --text: #f0eeff; --muted: #8888bb;
+    --border: rgba(76,201,240,0.18); --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif; min-height: 100vh; padding: 0 0 60px; overflow-x: hidden; }
+  body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse 60% 40% at 80% 10%, rgba(114,9,183,.35) 0%, transparent 70%), radial-gradient(ellipse 50% 35% at 10% 80%, rgba(247,37,133,.25) 0%, transparent 65%); pointer-events:none; z-index:0; }
+  .hero { text-align:center; padding:56px 24px 32px; position:relative; z-index:1; }
+  .hero-tag { display:inline-block; background:var(--accent1); color:#fff; font-family:'Unbounded',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; padding:6px 18px; border-radius:40px; margin-bottom:18px; }
+  .hero h1 { font-family:'Unbounded',sans-serif; font-size:clamp(22px,5vw,42px); font-weight:900; line-height:1.15; background:linear-gradient(90deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:12px; }
+  .hero p { color:var(--muted); font-size:15px; max-width:520px; margin:0 auto; line-height:1.6; }
+  .container { max-width:760px; margin:0 auto; padding:0 20px; position:relative; z-index:1; }
+  .progress-wrap { margin:24px 0 6px; background:rgba(255,255,255,.06); border-radius:40px; height:8px; overflow:hidden; }
+  .progress-bar { height:100%; border-radius:40px; background:linear-gradient(90deg,var(--accent1),var(--accent2)); transition:width .5s cubic-bezier(.4,0,.2,1); width:0%; }
+  .progress-label { text-align:right; font-size:12px; color:var(--muted); margin-top:6px; margin-bottom:30px; font-family:'Unbounded',sans-serif; }
+  .section-label { font-family:'Unbounded',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--accent2); margin:40px 0 18px; }
+  .q-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:28px 28px 22px; margin-bottom:20px; transition:box-shadow .3s,border-color .3s; position:relative; overflow:hidden; animation:fadeUp .4s ease both; }
+  .q-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:linear-gradient(to bottom,var(--accent1),var(--accent2)); border-radius:4px 0 0 4px; opacity:0; transition:opacity .3s; }
+  .q-card.answered::before { opacity:1; }
+  .q-card.answered { border-color:rgba(76,201,240,.35); }
+  .q-num { font-family:'Unbounded',sans-serif; font-size:11px; color:var(--accent1); letter-spacing:1px; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+  .q-num .dot { width:6px; height:6px; border-radius:50%; background:var(--accent1); flex-shrink:0; }
+  .q-text { font-size:16px; font-weight:700; line-height:1.45; margin-bottom:18px; }
+  .text-input { width:100%; background:rgba(255,255,255,.06); border:1.5px solid var(--border); border-radius:10px; color:var(--text); font-family:'Nunito',sans-serif; font-size:15px; padding:12px 16px; outline:none; transition:border-color .2s,background .2s; }
+  .text-input:focus { border-color:var(--accent2); background:rgba(76,201,240,.06); }
+  .text-input::placeholder { color:var(--muted); }
+  textarea.text-input { min-height:72px; resize:vertical; }
+  .options { display:flex; flex-direction:column; gap:10px; }
+  .option-label { display:flex; align-items:flex-start; gap:13px; cursor:pointer; padding:12px 16px; border-radius:12px; border:1.5px solid var(--border); background:rgba(255,255,255,.03); transition:background .2s,border-color .2s,transform .1s; user-select:none; }
+  .option-label:hover { background:rgba(76,201,240,.07); border-color:rgba(76,201,240,.4); transform:translateX(3px); }
+  .option-label input { display:none; }
+  .custom-check { width:20px; height:20px; border-radius:50%; border:2px solid var(--muted); flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; transition:all .2s; background:transparent; }
+  .option-label input[type="checkbox"] ~ .custom-check { border-radius:6px; }
+  .option-label input:checked ~ .custom-check { background:linear-gradient(135deg,var(--accent1),var(--accent2)); border-color:transparent; }
+  .option-label input:checked ~ .custom-check::after { content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+  .option-text { font-size:14.5px; line-height:1.4; color:var(--text); flex:1; }
+  .option-label:has(input:checked) { background:rgba(247,37,133,.1); border-color:rgba(247,37,133,.5); }
+  .scale-row { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .scale-label { font-size:14px; flex:1; min-width:200px; }
+  .scale-btns { display:flex; gap:6px; }
+  .scale-btn { width:36px; height:36px; border-radius:8px; border:1.5px solid var(--border); background:rgba(255,255,255,.04); color:var(--muted); font-family:'Unbounded',sans-serif; font-size:13px; cursor:pointer; transition:all .2s; display:flex; align-items:center; justify-content:center; }
+  .scale-btn:hover { border-color:var(--accent2); color:var(--accent2); }
+  .scale-btn.active { background:linear-gradient(135deg,var(--accent1),var(--accent2)); border-color:transparent; color:#fff; }
+  .opt-extra-input { margin-top:8px; width:100%; background:rgba(255,255,255,.06); border:1.5px solid var(--border); border-radius:8px; color:var(--text); font-family:'Nunito',sans-serif; font-size:14px; padding:8px 12px; outline:none; transition:border-color .2s; display:none; }
+  .opt-extra-input:focus { border-color:var(--accent2); }
+  .submit-btn { display:block; margin:40px auto 0; padding:18px 60px; background:linear-gradient(135deg,var(--accent1) 0%,var(--accent3) 60%,var(--accent2) 100%); color:#fff; font-family:'Unbounded',sans-serif; font-size:14px; font-weight:700; letter-spacing:1px; border:none; border-radius:50px; cursor:pointer; transition:transform .2s,box-shadow .2s,opacity .2s; box-shadow:0 0 30px rgba(247,37,133,.35); }
+  .submit-btn:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 8px 40px rgba(247,37,133,.55); }
+  .submit-btn:active { transform:scale(.97); }
+  .submit-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+  .sending-msg { text-align:center; margin-top:20px; font-family:'Unbounded',sans-serif; font-size:13px; color:var(--accent2); display:none; animation:pulse 1.2s ease infinite; }
+  .error-msg { text-align:center; margin-top:16px; font-size:14px; color:var(--accent1); display:none; line-height:1.5; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  #result { display:none; text-align:center; padding:60px 24px; animation:fadeUp .5s ease forwards; }
+  #result .big-icon { font-size:72px; margin-bottom:20px; }
+  #result h2 { font-family:'Unbounded',sans-serif; font-size:clamp(20px,4vw,32px); background:linear-gradient(90deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:14px; }
+  #result p { color:var(--muted); font-size:15px; line-height:1.6; max-width:480px; margin:0 auto 30px; }
+  .result-summary { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:28px; text-align:left; max-width:600px; margin:0 auto 30px; }
+  .result-summary h3 { font-family:'Unbounded',sans-serif; font-size:12px; letter-spacing:2px; color:var(--accent2); text-transform:uppercase; margin-bottom:18px; }
+  .ans-row { border-bottom:1px solid var(--border); padding:10px 0; font-size:14px; display:flex; flex-direction:column; gap:3px; }
+  .ans-row:last-child { border-bottom:none; }
+  .ans-q { color:var(--muted); font-size:12px; }
+  .ans-a { color:var(--text); font-weight:600; }
+  .new-btn { display:inline-block; padding:14px 40px; border:2px solid var(--accent2); color:var(--accent2); font-family:'Unbounded',sans-serif; font-size:12px; border-radius:40px; cursor:pointer; background:transparent; transition:background .2s,color .2s; }
+  .new-btn:hover { background:var(--accent2); color:var(--bg); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  #confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:100; }
+  @media(max-width:500px) { .q-card{padding:20px 16px} .scale-row{flex-direction:column;align-items:flex-start} }
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<div class="hero">
+  <div class="hero-tag">Анкета №1</div>
+  <h1>Спорт, режим и&nbsp;дисциплина</h1>
+  <p>Анкета анонимная. Отметь один вариант или несколько (если указано). Это займёт около 3 минут.</p>
+</div>
+
+<div class="container" id="form-area">
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  <div class="progress-label" id="progress-label">0 / 11</div>
+
+  <form id="survey-form" novalidate>
+    <div class="section-label">А — Общие вопросы</div>
+
+    <div class="q-card" id="qc1">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 01</div>
+      <div class="q-text">Твой класс</div>
+      <input class="text-input" type="text" id="q1" placeholder="Например: 7Б" maxlength="10">
+    </div>
+
+    <div class="q-card" id="qc2">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 02</div>
+      <div class="q-text">Занимаешься ли ты спортом / танцами / кружками?</div>
+      <div class="options">
+        <label class="option-label">
+          <input type="radio" name="q2" value="yes" onchange="toggleExtra('q2_extra',true);updateProgress()">
+          <span class="custom-check"></span><span class="option-text">Да</span>
+        </label>
+        <input class="opt-extra-input" id="q2_extra" type="text" placeholder="Что именно? (гимнастика, волейбол...)" maxlength="120">
+        <label class="option-label">
+          <input type="radio" name="q2" value="no" onchange="toggleExtra('q2_extra',false);updateProgress()">
+          <span class="custom-check"></span><span class="option-text">Нет</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="q-card" id="qc3">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 03</div>
+      <div class="q-text">Сколько раз в неделю у тебя есть активность?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q3" value="0–1" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">0–1 раз</span></label>
+        <label class="option-label"><input type="radio" name="q3" value="2–3" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">2–3 раза</span></label>
+        <label class="option-label"><input type="radio" name="q3" value="4–5" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">4–5 раз</span></label>
+        <label class="option-label"><input type="radio" name="q3" value="6–7" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">6–7 раз</span></label>
+      </div>
+    </div>
+
+    <div class="q-card" id="qc4">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 04</div>
+      <div class="q-text">Сколько времени в день ты обычно двигаешься?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q4" value="меньше 30 мин" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Меньше 30 минут</span></label>
+        <label class="option-label"><input type="radio" name="q4" value="30–60 мин" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">30–60 минут</span></label>
+        <label class="option-label"><input type="radio" name="q4" value="1–2 часа" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">1–2 часа</span></label>
+        <label class="option-label"><input type="radio" name="q4" value="больше 2 часов" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Больше 2 часов</span></label>
+      </div>
+    </div>
+
+    <div class="section-label">B — Отношение к гимнастике</div>
+
+    <div class="q-card" id="qc5">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 05</div>
+      <div class="q-text">Какие качества главные для гимнастки? <span style="color:var(--muted);font-weight:400;font-size:13px">(выбери до 3)</span></div>
+      <div class="options">
+        <label class="option-label"><input type="checkbox" name="q5" value="гибкость" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Гибкость</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="сила" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Сила</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="выносливость" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Выносливость</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="координация" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Координация</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="дисциплина" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Дисциплина</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="сила воли" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Сила воли</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="артистизм/красота" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Артистизм / красота</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="смелость" onchange="limitCheck('q5',3);updateProgress()"><span class="custom-check"></span><span class="option-text">Смелость</span></label>
+        <label class="option-label"><input type="checkbox" name="q5" value="другое" onchange="limitCheck('q5',3);toggleExtra('q5_extra',this.checked);updateProgress()"><span class="custom-check"></span><span class="option-text">Другое</span></label>
+        <input class="opt-extra-input" id="q5_extra" type="text" placeholder="Укажи качество..." maxlength="80">
+      </div>
+    </div>
+
+    <div class="q-card" id="qc6">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 06</div>
+      <div class="q-text">Художественная гимнастика — это больше…</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q6" value="спорт" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Спорт</span></label>
+        <label class="option-label"><input type="radio" name="q6" value="искусство" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Искусство</span></label>
+        <label class="option-label"><input type="radio" name="q6" value="и спорт, и искусство" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">И спорт, и искусство</span></label>
+      </div>
+    </div>
+
+    <div class="section-label">C — Дисциплина и учёба</div>
+
+    <div class="q-card" id="qc7">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 07</div>
+      <div class="q-text">«Если долго заниматься спортом, в школе учиться легче из-за привычки к порядку» — согласна?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q7" value="полностью согласна" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Полностью согласна</span></label>
+        <label class="option-label"><input type="radio" name="q7" value="скорее согласна" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Скорее согласна</span></label>
+        <label class="option-label"><input type="radio" name="q7" value="не знаю" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Не знаю</span></label>
+        <label class="option-label"><input type="radio" name="q7" value="скорее не согласна" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Скорее не согласна</span></label>
+        <label class="option-label"><input type="radio" name="q7" value="не согласна" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Не согласна</span></label>
+      </div>
+    </div>
+
+    <div class="q-card" id="qc8">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 08</div>
+      <div class="q-text">Оцени по шкале 1–5 (1 — совсем не про меня, 5 — точно про меня)</div>
+      <div class="scale-row"><div class="scale-label">Я умею планировать свой день</div><div class="scale-btns" id="scale_plan"></div></div>
+      <div class="scale-row"><div class="scale-label">Я быстро делаю уроки</div><div class="scale-btns" id="scale_hw"></div></div>
+      <div class="scale-row"><div class="scale-label">Я часто устаю после школы</div><div class="scale-btns" id="scale_tired"></div></div>
+    </div>
+
+    <div class="section-label">D — Интенсив и отдых</div>
+
+    <div class="q-card" id="qc9">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 09</div>
+      <div class="q-text">Хотела бы ты попробовать тренировку «интенсив» (6 часов занятий)?</div>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q9" value="да, очень интересно" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Да, очень интересно!</span></label>
+        <label class="option-label"><input type="radio" name="q9" value="скорее да" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Скорее да</span></label>
+        <label class="option-label"><input type="radio" name="q9" value="не знаю" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Не знаю</span></label>
+        <label class="option-label"><input type="radio" name="q9" value="скорее нет" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Скорее нет</span></label>
+        <label class="option-label"><input type="radio" name="q9" value="нет" onchange="updateProgress()"><span class="custom-check"></span><span class="option-text">Нет</span></label>
+      </div>
+    </div>
+
+    <div class="q-card" id="qc10">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 10</div>
+      <div class="q-text">Что помогает тебе отдыхать после уроков? <span style="color:var(--muted);font-weight:400;font-size:13px">(выбери до 2)</span></div>
+      <div class="options">
+        <label class="option-label"><input type="checkbox" name="q10" value="сон" onchange="limitCheck('q10',2);updateProgress()"><span class="custom-check"></span><span class="option-text">Сон</span></label>
+        <label class="option-label"><input type="checkbox" name="q10" value="прогулка" onchange="limitCheck('q10',2);updateProgress()"><span class="custom-check"></span><span class="option-text">Прогулка</span></label>
+        <label class="option-label"><input type="checkbox" name="q10" value="телефон/видео/игры" onchange="limitCheck('q10',2);updateProgress()"><span class="custom-check"></span><span class="option-text">Телефон / видео / игры</span></label>
+        <label class="option-label"><input type="checkbox" name="q10" value="общение с друзьями" onchange="limitCheck('q10',2);updateProgress()"><span class="custom-check"></span><span class="option-text">Общение с друзьями</span></label>
+        <label class="option-label"><input type="checkbox" name="q10" value="спорт/танцы" onchange="limitCheck('q10',2);updateProgress()"><span class="custom-check"></span><span class="option-text">Спорт / танцы</span></label>
+        <label class="option-label"><input type="checkbox" name="q10" value="музыка/рисование/хобби" onchange="limitCheck('q10',2);updateProgress()"><span class="custom-check"></span><span class="option-text">Музыка / рисование / хобби</span></label>
+        <label class="option-label"><input type="checkbox" name="q10" value="другое" onchange="limitCheck('q10',2);toggleExtra('q10_extra',this.checked);updateProgress()"><span class="custom-check"></span><span class="option-text">Другое</span></label>
+        <input class="opt-extra-input" id="q10_extra" type="text" placeholder="Что именно?" maxlength="80">
+      </div>
+    </div>
+
+    <div class="q-card" id="qc11">
+      <div class="q-num"><span class="dot"></span>ВОПРОС 11</div>
+      <div class="q-text">Один твой «секрет», как всё успевать</div>
+      <textarea class="text-input" id="q11" placeholder="Напиши одно предложение..." maxlength="250" oninput="updateProgress()"></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn" id="submit-btn">Отправить анкету →</button>
+    <div class="sending-msg" id="sending-msg">⏳ Сохраняем ответы…</div>
+    <div class="error-msg" id="error-msg">
+      ⚠️ Не удалось отправить. Проверь интернет и попробуй снова.<br>
+      <small style="color:var(--muted)">Если ошибка повторяется — убедись, что правильно вставлен URL скрипта.</small>
+    </div>
+  </form>
+</div>
+
+<div class="container" id="result">
+  <div class="big-icon">🏅</div>
+  <h2>Спасибо за участие!</h2>
+  <p>Твои ответы сохранены в таблицу. Анкета анонимная — всё в порядке.</p>
+  <div class="result-summary" id="summary"></div>
+  <button class="new-btn" onclick="resetForm()">Заполнить снова</button>
+</div>
+
+<script>
+  // ╔══════════════════════════════════════════════════════╗
+  // ║  ⚠️  ВСТАВЬ СЮДА URL из Google Apps Script (шаг 4)  ║
+  // ╚══════════════════════════════════════════════════════╝
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwT5oZ7O6HZCtg_nCFYBnKpz3qQjoip0l4FrZIJ3WsVXpS37lQqzNxWQP5qNelzJ56r/exec';
+
+  // Scale init
+  const scaleValues = { plan:0, hw:0, tired:0 };
+  [['scale_plan','plan'],['scale_hw','hw'],['scale_tired','tired']].forEach(([id,key]) => {
+    const c = document.getElementById(id);
+    for(let i=1;i<=5;i++){
+      const b = document.createElement('button');
+      b.type='button'; b.className='scale-btn'; b.textContent=i; b.dataset.val=i;
+      b.onclick=()=>{ scaleValues[key]=i; c.querySelectorAll('.scale-btn').forEach(x=>x.classList.toggle('active',+x.dataset.val===i)); markCard('qc8'); updateProgress(); };
+      c.appendChild(b);
+    }
+  });
+
+  function toggleExtra(id,show){ const e=document.getElementById(id); if(!e)return; e.style.display=show?'block':'none'; if(!show)e.value=''; }
+  function limitCheck(name,max){ const b=document.querySelectorAll(`input[name="${name}"]:checked`); if(b.length>max)event.target.checked=false; }
+  function markCard(id){ document.getElementById(id)?.classList.add('answered'); }
+
+  function updateProgress(){
+    let d=0;
+    if(document.getElementById('q1').value.trim()){d++;markCard('qc1');}
+    if(document.querySelector('input[name="q2"]:checked')){d++;markCard('qc2');}
+    if(document.querySelector('input[name="q3"]:checked')){d++;markCard('qc3');}
+    if(document.querySelector('input[name="q4"]:checked')){d++;markCard('qc4');}
+    if(document.querySelectorAll('input[name="q5"]:checked').length){d++;markCard('qc5');}
+    if(document.querySelector('input[name="q6"]:checked')){d++;markCard('qc6');}
+    if(document.querySelector('input[name="q7"]:checked')){d++;markCard('qc7');}
+    if(Object.values(scaleValues).every(v=>v>0)){d++;markCard('qc8');}
+    if(document.querySelector('input[name="q9"]:checked')){d++;markCard('qc9');}
+    if(document.querySelectorAll('input[name="q10"]:checked').length){d++;markCard('qc10');}
+    if(document.getElementById('q11').value.trim()){d++;markCard('qc11');}
+    document.getElementById('progress-bar').style.width=(d/11*100)+'%';
+    document.getElementById('progress-label').textContent=`${d} / 11`;
+  }
+  document.getElementById('q1').addEventListener('input',updateProgress);
+
+  function collectAnswers(){
+    const q2=document.querySelector('input[name="q2"]:checked');
+    const q2x=document.getElementById('q2_extra').value.trim();
+    const q5=[...document.querySelectorAll('input[name="q5"]:checked')].map(i=>i.value==='другое'?'Другое: '+(document.getElementById('q5_extra').value.trim()||''):i.value);
+    const q10=[...document.querySelectorAll('input[name="q10"]:checked')].map(i=>i.value==='другое'?'Другое: '+(document.getElementById('q10_extra').value.trim()||''):i.value);
+    return {
+      'Дата': new Date().toLocaleString('ru-RU'),
+      'Класс': document.getElementById('q1').value.trim()||'—',
+      'Занимается спортом': q2?(q2.value==='yes'?`Да${q2x?': '+q2x:''}`:'Нет'):'—',
+      'Активность в неделю': (document.querySelector('input[name="q3"]:checked')||{value:'—'}).value,
+      'Движение в день': (document.querySelector('input[name="q4"]:checked')||{value:'—'}).value,
+      'Качества гимнастки': q5.join(', ')||'—',
+      'Гимнастика — это': (document.querySelector('input[name="q6"]:checked')||{value:'—'}).value,
+      'Спорт и учёба': (document.querySelector('input[name="q7"]:checked')||{value:'—'}).value,
+      'Планирую день (1-5)': scaleValues.plan||'—',
+      'Делаю уроки быстро (1-5)': scaleValues.hw||'—',
+      'Устаю после школы (1-5)': scaleValues.tired||'—',
+      'Хочу интенсив': (document.querySelector('input[name="q9"]:checked')||{value:'—'}).value,
+      'Как отдыхаю': q10.join(', ')||'—',
+      'Секрет успевать': document.getElementById('q11').value.trim()||'—',
+    };
+  }
+
+  document.getElementById('survey-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const answers = collectAnswers();
+    const btn = document.getElementById('submit-btn');
+    const sending = document.getElementById('sending-msg');
+    const errMsg = document.getElementById('error-msg');
+    btn.disabled=true; sending.style.display='block'; errMsg.style.display='none';
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method:'POST', mode:'no-cors',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(answers)
+      });
+      showResult(answers);
+    } catch(err) {
+      btn.disabled=false; sending.style.display='none'; errMsg.style.display='block';
+    }
+  });
+
+  function showResult(answers){
+    const s=document.getElementById('summary');
+    s.innerHTML='<h3>Твои ответы</h3>';
+    for(const [q,a] of Object.entries(answers)){
+      if(q==='Дата') continue;
+      const r=document.createElement('div'); r.className='ans-row';
+      r.innerHTML=`<span class="ans-q">${q}</span><span class="ans-a">${a}</span>`;
+      s.appendChild(r);
+    }
+    document.getElementById('form-area').style.display='none';
+    document.getElementById('result').style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+    launchConfetti();
+  }
+
+  function resetForm(){
+    document.getElementById('survey-form').reset();
+    Object.keys(scaleValues).forEach(k=>scaleValues[k]=0);
+    document.querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.q-card').forEach(c=>c.classList.remove('answered'));
+    document.querySelectorAll('.opt-extra-input').forEach(e=>{e.style.display='none';e.value='';});
+    document.getElementById('progress-bar').style.width='0%';
+    document.getElementById('progress-label').textContent='0 / 11';
+    document.getElementById('submit-btn').disabled=false;
+    document.getElementById('sending-msg').style.display='none';
+    document.getElementById('form-area').style.display='block';
+    document.getElementById('result').style.display='none';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  function launchConfetti(){
+    const canvas=document.getElementById('confetti-canvas');
+    const ctx=canvas.getContext('2d');
+    canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+    const colors=['#f72585','#4cc9f0','#7209b7','#f77f00','#06d6a0'];
+    const p=Array.from({length:120},()=>({x:Math.random()*canvas.width,y:-10,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,size:6+Math.random()*8,color:colors[Math.floor(Math.random()*5)],rot:Math.random()*360,rotV:(Math.random()-.5)*6}));
+    let f=0;
+    function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height); p.forEach(q=>{ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot*Math.PI/180);ctx.fillStyle=q.color;ctx.fillRect(-q.size/2,-q.size/4,q.size,q.size/2);ctx.restore();q.x+=q.vx;q.y+=q.vy;q.rot+=q.rotV;q.vy+=.06;});if(++f<160)requestAnimationFrame(draw);else ctx.clearRect(0,0,canvas.width,canvas.height);}
+    draw();
+  }
+</script>
+</body>
+</html>
